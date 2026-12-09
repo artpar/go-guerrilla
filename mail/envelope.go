@@ -244,6 +244,12 @@ func (e *Envelope) Reseed(remoteIP string, clientID uint64) {
 	e.Helo = ""
 	e.TLS = false
 	e.ESMTP = false
+	e.AuthorizedLogin = ""
+}
+
+// AuthenticatedLogin returns the login of the current SMTP connection.
+func (e *Envelope) AuthenticatedLogin() string {
+	return e.AuthorizedLogin
 }
 
 // PushRcpt adds a recipient email address to the envelope

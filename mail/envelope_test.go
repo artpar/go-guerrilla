@@ -7,6 +7,22 @@ import (
 	"testing"
 )
 
+func TestEnvelopePoolClearsAuthenticatedLoginOnBorrow(t *testing.T) {
+	pool := NewPool(1)
+	envelope := pool.Borrow("127.0.0.1", 1)
+	envelope.AuthorizedLogin = "sender@example.test"
+	envelope.ResetTransaction()
+	if envelope.AuthenticatedLogin() != "sender@example.test" {
+		t.Fatal("transaction reset discarded connection authentication")
+	}
+	pool.Return(envelope)
+	borrowed := pool.Borrow("127.0.0.1", 2)
+	defer pool.Return(borrowed)
+	if borrowed != envelope || borrowed.AuthenticatedLogin() != "" {
+		t.Fatal("reused envelope must start with an unauthenticated connection")
+	}
+}
+
 // Test MimeHeader decoding, not using iconv
 func TestMimeHeaderDecode(t *testing.T) {
 

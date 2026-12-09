@@ -728,6 +728,8 @@ func (s *server) handleClient(client *client) {
 					s.mainlog().Error("Failed to load *tls.Config")
 				} else if err := client.upgradeToTLS(tlsConfig); err == nil {
 					advertiseTLS = ""
+					client.authStore = authenticators.AuthStore{}
+					client.AuthorizedLogin = ""
 					client.resetTransaction()
 				} else {
 					s.log().WithError(err).Warnf("[%s] Failed TLS handshake", client.RemoteIP)
